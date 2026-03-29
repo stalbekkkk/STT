@@ -15,7 +15,7 @@ function NavBar() {
         <nav>
           <Link to="/">Заказ</Link>
           <Link to="/orders">Заказдар</Link>
-          <Link to="/admin">Admin</Link>
+          
         </nav>
       </div>
     </header>

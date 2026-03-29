@@ -8,20 +8,19 @@ import HeroSection from "../Components/HeroSection";
 function OrderPage() {
   const [foods, setFoods] = useState([]);
   const [search, setSearch] = useState("");
-  const [sortType, setSortType] = useState("default");
+  const [category, setCategory] = useState("all");
   const [loading, setLoading] = useState(true);
 
   const fetchFoods = async () => {
     try {
-      setLoading(true);
-      const querySnapshot = await getDocs(collection(db, "foods"));
-      const foodsData = querySnapshot.docs.map((doc) => ({
+      const snapshot = await getDocs(collection(db, "foods"));
+      const data = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
       }));
-      setFoods(foodsData);
-    } catch (error) {
-      console.error("Ошибка при загрузке foods:", error);
+      setFoods(data);
+    } catch (err) {
+      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -38,66 +37,59 @@ function OrderPage() {
   const filteredFoods = useMemo(() => {
     let result = [...foods];
 
+    if (category !== "all") {
+      result = result.filter((f) => f.category === category);
+    }
+
     if (search.trim()) {
-      result = result.filter((food) =>
-        food.name.toLowerCase().includes(search.toLowerCase())
+      result = result.filter((f) =>
+        f.name.toLowerCase().includes(search.toLowerCase())
       );
     }
 
-    if (sortType === "price-asc") {
-      result.sort((a, b) => a.price - b.price);
-    } else if (sortType === "price-desc") {
-      result.sort((a, b) => b.price - a.price);
-    } else if (sortType === "name") {
-      result.sort((a, b) => a.name.localeCompare(b.name));
-    }
-
     return result;
-  }, [foods, search, sortType]);
+  }, [foods, search, category]);
 
   return (
     <>
       <HeroSection />
 
       <div className="container page" id="menu">
-        <div className="menu-header">
-          <div>
-            <p className="section-subtitle">Choose your favorite food</p>
-            <h1 className="menu-title">Меню</h1>
-          </div>
+        <h1 className="menu-title">Меню</h1>
+
+        {/* 🔥 ФИЛЬТР */}
+        <div className="category-filter">
+          <button onClick={() => setCategory("all")}>Все</button>
+          <button onClick={() => setCategory("burger")}>🍔 Бургеры</button>
+          <button onClick={() => setCategory("pizza")}>🍕 Пицца</button>
+          <button onClick={() => setCategory("sushi")}>🍣 Суши</button>
+          <button onClick={() => setCategory("drink")}>🥤 Напитки</button>
+          <button onClick={() => setCategory("dessert")}>🍩 Десерты</button>
         </div>
 
-        <div className="menu-toolbar">
-          <input
-            type="text"
-            placeholder="Поиск еды..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="menu-search"
-          />
-
-          <select
-            value={sortType}
-            onChange={(e) => setSortType(e.target.value)}
-            className="menu-select"
-          >
-            <option value="default">Без сортировки</option>
-            <option value="price-asc">Сначала дешёвые</option>
-            <option value="price-desc">Сначала дорогие</option>
-            <option value="name">По названию</option>
-          </select>
-        </div>
+        {/* 🔍 ПОИСК */}
+        <input
+          type="text"
+          placeholder="Поиск еды..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="menu-search"
+        />
 
         <div className="order-layout">
           <div>
             {loading ? (
-              <p className="empty-text">Загрузка меню...</p>
+              <p>Загрузка...</p>
             ) : filteredFoods.length === 0 ? (
-              <p className="empty-text">Ничего не найдено</p>
+              <p>Ничего не найдено</p>
             ) : (
               <div className="foods-grid">
                 {filteredFoods.map((food) => (
-                  <FoodCard key={food.id} food={food} onAdd={handleAddToCart} />
+                  <FoodCard
+                    key={food.id}
+                    food={food}
+                    onAdd={handleAddToCart}
+                  />
                 ))}
               </div>
             )}

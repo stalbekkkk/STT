@@ -678,3 +678,22 @@ button {
     display: inline-block;
   }
 }
+.category-filter {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.category-filter button {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: white;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.category-filter button:hover {
+  background: #00a082;
+  color: white;
+}
