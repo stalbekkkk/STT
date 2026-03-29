@@ -4,7 +4,13 @@ function NavBar() {
   return (
     <header className="navbar">
       <div className="container nav-inner">
-        <h2>Food Order App</h2>
+        <Link to="/" className="brand">
+          <div className="brand-logo">🍔</div>
+          <div>
+            <h2>Food Order App</h2>
+            <p>delivery service</p>
+          </div>
+        </Link>
 
         <nav>
           <Link to="/">Заказ</Link>
